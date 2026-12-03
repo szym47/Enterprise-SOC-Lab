@@ -79,6 +79,17 @@
       <id>T1027</id>
     </mitre>
   </rule>
+  <rule id="100203" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)powershell\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-w|-win|-windowstyle)\s+(h|hid|hidden)\b</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)((-ep|-exec|-executionpolicy)\s+bypass|(-nop|-noprofile)\b)</field>
+    <description>Sysmon: wykryto ukryte uruchomienie PowerShella z ominięciem polityki/profilu przez $(win.eventdata.user) na $(win.system.computer).</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1564.003</id>
+    </mitre>
+  </rule>
 </group>
 
 <group name="sysmon,credential_access,">
@@ -98,6 +109,17 @@
     <description>Sysmon: wykryto utworzenie pliku zrzutu pamięci LSASS ($(win.eventdata.targetFilename)) przez $(win.eventdata.image).</description>
     <mitre>
       <id>T1003.001</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="sysmon,persistence,">
+  <rule id="100204" level="12">
+    <if_sid>92300,61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)CurrentVersion\\+Run(Once)?\\+</field>
+    <description>Sysmon: wykryto próbę utrwalenia dostępu (Persistence) w kluczu Run: $(win.eventdata.targetObject) = $(win.eventdata.details) przez $(win.eventdata.image).</description>
+    <mitre>
+      <id>T1547.001</id>
     </mitre>
   </rule>
 </group>
